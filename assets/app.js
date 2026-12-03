@@ -287,6 +287,7 @@
   }
 
   function enterBlind(initial) {
+    state.blind = true;
     const clock = $('#clock');
     clock.classList.add('blind');
     clock.textContent = '?.??';
