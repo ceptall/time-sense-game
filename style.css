@@ -544,9 +544,8 @@ h1 em {
   transition: color 0.2s;
 }
 .clock.blind {
-  font-family: var(--sans);
   color: #b6cbc8;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
   animation: blindPulse 1.1s ease-in-out infinite;
 }
 @keyframes blindPulse {

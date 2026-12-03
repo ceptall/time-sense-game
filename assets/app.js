@@ -191,7 +191,7 @@
       $('#practice-btn').classList.remove('hidden');
     } else {
       banner.classList.add('hidden');
-      $('#intro-target').innerHTML = '?.??<span>초</span>';
+      $('#intro-target').innerHTML = '?<span>초</span>';
       $('#intro-target-sub').textContent = '매 라운드 3.00 ~ 10.00초 사이 랜덤';
       $('#start-btn').textContent = '도전 시작 →';
       $('#practice-btn').classList.add('hidden');
