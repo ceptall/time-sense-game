@@ -559,7 +559,7 @@
   async function sendChallenge() {
     const r = state.result;
     if (!r) return;
-    store.nickname = nickname();
+    store.nickname = ($('#nickname').value || '').replace(/[<>]/g, '').trim().slice(0, 12);
     save();
     const url = buildChallengeUrl(r);
     const linkInput = $('#link-input');
