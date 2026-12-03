@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>시간 감각 테스트 | 숫자가 사라지면 딱 멈춰봐</title>
+  <meta name="description" content="목표 시간이 주어지면 숫자가 사라진 뒤 감으로 딱 멈춰보세요. 오차 0.05초면 신의 손. 친구에게 도전장을 보내 시간 감각 대결도 할 수 있어요." />
+  <meta name="theme-color" content="#f2fbf9" />
+  <link rel="canonical" href="https://ceptall.github.io/time-sense-game/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="⏱️ 시간 감각 테스트 | 숫자가 사라지면 딱 멈춰봐" />
+  <meta property="og:description" content="목표 7.77초, 숫자가 사라져도 딱 맞출 수 있나요? 오차 0.05초면 신의 손. 친구에게 도전장을 보내 대결해보세요." />
+  <meta property="og:image" content="https://ceptall.github.io/time-sense-game/images/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://ceptall.github.io/time-sense-game/" />
+  <meta property="og:site_name" content="시간 감각 테스트" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="⏱️ 시간 감각 테스트 | 숫자가 사라지면 딱 멈춰봐" />
+  <meta name="twitter:description" content="목표 7.77초, 숫자가 사라져도 딱 맞출 수 있나요? 오차 0.05초면 신의 손." />
+  <meta name="twitter:image" content="https://ceptall.github.io/time-sense-game/images/og.png" />
+
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <main class="app">
+    <header class="brand">
+      <span class="brand-mark"><span class="dot">⏱</span>시간 감각 연구소</span>
+      <span class="brand-sub">TIME SENSE LAB</span>
+    </header>
+
+    <!-- ================= INTRO ================= -->
+    <section id="screen-intro" class="screen hidden">
+      <span class="pill">⏱️ 5번째 미니게임 · 시간 감각 테스트</span>
+      <h1>당신의 몸속 시계는<br /><em>몇 초</em>를 셀까?</h1>
+      <p class="lead">목표 시간이 주어지고, 숫자가 사라집니다. 그 순간부터는 오직 감. 딱 맞춰 멈춰보세요.</p>
+
+      <!-- duel banner -->
+      <div class="duel-banner hidden" id="duel-banner" aria-live="polite">
+        <p class="duel-head"><span class="flame">🔥</span><b id="duel-name">도전자</b>님의 도전장!</p>
+        <p class="duel-line">목표 <b id="duel-target">7.77초</b> / 상대 기록 <b id="duel-time">7.74초</b> <span id="duel-err-wrap">(오차 <b id="duel-err">0.03초</b>)</span></p>
+        <p class="duel-note">같은 목표로 겨뤄요. 오차가 더 작으면 승리!</p>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-orbit" aria-hidden="true">
+          <span class="orbit-tick t1"></span><span class="orbit-tick t2"></span>
+          <span class="orbit-tick t3"></span><span class="orbit-tick t4"></span>
+        </div>
+        <div class="hero-label">RANDOM TARGET</div>
+        <div class="hero-target" id="intro-target">--.--<span>초</span></div>
+        <p class="hero-sub" id="intro-target-sub">매 라운드 3.00 ~ 10.00초 사이 랜덤</p>
+      </div>
+
+      <div class="diff-title">난이도</div>
+      <div class="diff-grid" role="group" aria-label="난이도 선택">
+        <button class="diff-card selected" data-diff="normal" type="button">
+          <span class="diff-emoji">🙂</span>
+          <b>일반</b>
+          <span class="diff-desc">1.5초까지 숫자가 보여요</span>
+        </button>
+        <button class="diff-card" data-diff="hard" type="button">
+          <span class="diff-emoji">😤</span>
+          <b>하드</b>
+          <span class="diff-desc">처음부터 가려져요</span>
+        </button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <b id="stat-best">—</b>
+          <span>최고 기록(오차)</span>
+        </div>
+        <div class="stat">
+          <b id="stat-streak">0<small>회</small></b>
+          <span>연속 도전</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="start-btn" type="button">도전 시작 →</button>
+
+      <div class="rules">
+        <div class="rule"><span class="rule-n">1</span><p>목표 시간을 확인해요</p></div>
+        <div class="rule"><span class="rule-n">2</span><p>숫자가 사라지면 감으로</p></div>
+        <div class="rule"><span class="rule-n">3</span><p>딱 맞는 순간 멈추기!</p></div>
+      </div>
+
+      <button class="link-btn hidden" id="practice-btn" type="button">도전장 없이 랜덤 목표로 연습하기</button>
+
+      <div class="grade-strip">
+        <span class="g g-sp">S+</span><span class="g g-s">S</span><span class="g g-a">A</span><span class="g g-b">B</span><span class="g g-c">C</span>
+        <span class="grade-strip-txt">오차 0.05초 이내면 <b>신의 손</b></span>
+      </div>
+
+      <footer class="foot">
+        시간 감각 테스트 · 3초에서 10초 사이, 당신의 감각은?<br />
+        기록은 이 브라우저에만 저장돼요.
+      </footer>
+    </section>
+
+    <!-- ================= READY ================= -->
+    <section id="screen-ready" class="screen hidden">
+      <p class="ready-kicker" id="ready-kicker">이번 목표</p>
+      <div class="ready-target" id="ready-target">7.77<span>초</span></div>
+      <p class="ready-hint" id="ready-hint">숫자가 사라지면 감으로 멈추세요</p>
+      <div class="countdown" id="countdown" aria-live="assertive">3</div>
+      <button class="link-btn" id="ready-cancel" type="button">취소</button>
+    </section>
+
+    <!-- ================= PLAY ================= -->
+    <section id="screen-play" class="screen hidden">
+      <div class="play-top">
+        <span class="target-chip">목표 <b id="play-target">7.77초</b></span>
+        <span class="diff-chip" id="play-diff">일반</span>
+      </div>
+
+      <div class="reveal-bar" id="reveal-bar"><i></i></div>
+
+      <div class="clock-wrap">
+        <div class="clock" id="clock">0.00</div>
+        <div class="clock-unit">초</div>
+        <div class="blind-note hidden" id="blind-note">지금부터는 감으로!</div>
+      </div>
+
+      <p class="play-hint" id="play-hint">1.5초 뒤 숫자가 사라져요</p>
+
+      <button class="btn btn-stop" id="stop-btn" type="button">
+        <span class="stop-dot"></span>지금 멈추기!
+      </button>
+      <p class="key-hint">스페이스바로도 멈출 수 있어요</p>
+    </section>
+
+    <!-- ================= RESULT ================= -->
+    <section id="screen-result" class="screen hidden">
+      <div class="result-shell" id="result-shell">
+
+        <div class="verdict hidden" id="verdict">
+          <div class="verdict-badge" id="verdict-badge">🏆</div>
+          <h2 class="verdict-title" id="verdict-title">승리!</h2>
+          <p class="verdict-sub" id="verdict-sub">0.02초 차이로 이겼어요!</p>
+        </div>
+
+        <div class="result-card" id="result-card">
+          <div class="big-emoji hidden" id="big-emoji">🏆</div>
+
+          <div class="grade-badge" id="grade-badge">
+            <span class="grade" id="grade">S+</span>
+            <span class="grade-name" id="grade-name">신의 손</span>
+          </div>
+          <p class="oneliner" id="oneliner"></p>
+
+          <div class="num-grid">
+            <div class="num"><span>목표</span><b id="r-target">7.77초</b></div>
+            <div class="num"><span>멈춘 시간</span><b id="r-actual">7.75초</b></div>
+            <div class="num accent"><span>오차</span><b id="r-error">0.02초</b></div>
+          </div>
+          <p class="err-detail" id="err-detail">목표보다 0.02초 빨랐어요</p>
+
+          <div class="duel-compare hidden" id="duel-compare">
+            <div class="cmp"><span>나</span><b id="cmp-me">0.02초</b></div>
+            <span class="cmp-vs">VS</span>
+            <div class="cmp"><span id="cmp-name">도전자</span><b id="cmp-opp">0.03초</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <b id="r-stat-best">—</b>
+          <span id="r-best-label">최고 기록(오차)</span>
+        </div>
+        <div class="stat">
+          <b id="r-stat-streak">0<small>회</small></b>
+          <span>연속 도전</span>
+        </div>
+      </div>
+
+      <div class="challenge-box">
+        <label class="field-label" for="nickname">도전장에 내 이름 남기기 <span>(선택)</span></label>
+        <input id="nickname" class="nick-input" type="text" maxlength="12" autocomplete="nickname" placeholder="도전자" />
+        <button class="btn btn-primary" id="challenge-btn" type="button">🔥 친구에게 도전장 보내기</button>
+        <div class="link-wrap hidden" id="link-wrap">
+          <input class="link-input" id="link-input" type="text" readonly aria-label="도전장 링크" />
+          <button class="link-copy" id="link-copy" type="button">복사</button>
+        </div>
+        <button class="btn btn-outline" id="share-btn" type="button">결과 공유하기</button>
+      </div>
+
+      <button class="btn btn-ghost" id="again-btn" type="button">새 목표로 다시 도전 →</button>
+
+      <footer class="foot">
+        목표는 매번 새로 정해져요 · 최고 기록은 이 브라우저에 저장<br />
+        도전장은 링크만으로 전달돼요. 서버에 아무것도 저장되지 않아요.
+      </footer>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
