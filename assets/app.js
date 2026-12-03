@@ -351,7 +351,7 @@
     save();
 
     const verdict = computeVerdict(err);
-    state.result = { target, actual, err, signed, grade: g, isBest, verdict, diff: state.diff };
+    state.result = { target, actual, err, signed, grade: g, isBest, first: prevBest === null, verdict, diff: state.diff };
 
     renderResult(state.result);
     showScreen('result');
@@ -463,7 +463,7 @@
 
     /* stats */
     $('#r-stat-best').innerHTML = store.bestErr === null ? '—' : fmt(store.bestErr) + '<small>초</small>';
-    $('#r-best-label').textContent = r.isBest ? '최고 기록 (🎉 신기록!)' : '최고 기록(오차)';
+    $('#r-best-label').textContent = (r.isBest && !r.first) ? '최고 기록 (🎉 신기록!)' : '최고 기록(오차)';
     $('#r-stat-streak').innerHTML = store.streak + '<small>회</small>';
 
     /* buttons */
