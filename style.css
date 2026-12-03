@@ -99,8 +99,10 @@ body::before {
 }
 
 /* ---------- screens ---------- */
+.hidden { display: none !important; }
+
 .screen { animation: screenIn 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
-.screen.hidden { display: none; }
+.screen.hidden { display: none !important; }
 @keyframes screenIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
@@ -130,8 +132,11 @@ h1 em {
   font-style: normal;
   color: var(--teal-ink);
   white-space: nowrap;
-  background: linear-gradient(to top, rgba(20, 184, 166, 0.22) 0 34%, transparent 34%);
-  border-radius: 4px;
+  text-decoration: underline;
+  text-decoration-color: rgba(20, 184, 166, 0.26);
+  text-decoration-thickness: 0.26em;
+  text-underline-offset: -0.05em;
+  text-decoration-skip-ink: none;
 }
 .lead {
   margin: 0 0 18px;
@@ -294,6 +299,7 @@ h1 em {
 /* ---------- buttons ---------- */
 .btn {
   width: 100%;
+  touch-action: manipulation;
   border: 0;
   border-radius: 18px;
   font-family: inherit;

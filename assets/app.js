@@ -108,7 +108,7 @@
     const rawT = p.get('target');
     if (rawT === null || rawT.trim() === '') return null;
     const t = parseFloat(rawT);
-    if (!isFinite(t) || t < 1 || t > 30) return null;
+    if (!isFinite(t) || t < MIN_T || t > MAX_T) return null;
     const target = round2(t);
 
     const rawC = p.get('c_time');
@@ -191,7 +191,7 @@
       $('#practice-btn').classList.remove('hidden');
     } else {
       banner.classList.add('hidden');
-      $('#intro-target').innerHTML = '--.--<span>초</span>';
+      $('#intro-target').innerHTML = '?.??<span>초</span>';
       $('#intro-target-sub').textContent = '매 라운드 3.00 ~ 10.00초 사이 랜덤';
       $('#start-btn').textContent = '도전 시작 →';
       $('#practice-btn').classList.add('hidden');
