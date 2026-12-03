@@ -199,6 +199,89 @@
         도전장은 링크만으로 전달돼요. 서버에 아무것도 저장되지 않아요.
       </footer>
     </section>
+    <!-- ===== Concept all (ceptall.co.kr) cross-link footer ===== -->
+  <style>
+    .cept-foot {
+      margin: 34px 0 6px;
+      padding: 20px 18px 22px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #ffffff 0%, #fbf8f6 100%);
+      border: 1px solid rgba(30, 25, 35, 0.09);
+      box-shadow: 0 20px 44px -34px rgba(40, 30, 50, 0.5);
+      color: #2a2430;
+      text-align: left;
+      font-family: inherit;
+      letter-spacing: -0.01em;
+    }
+    .cept-brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: inherit; }
+    .cept-logo {
+      width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #e2617b, #f0a05e);
+      color: #fff; font-size: 15px; font-weight: 800; line-height: 1;
+    }
+    .cept-brand-txt b { display: block; font-size: 14.5px; font-weight: 800; line-height: 1.25; }
+    .cept-brand-txt i {
+      display: block; font-style: normal; font-size: 10px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #9a93a3; margin-top: 1px;
+    }
+    .cept-line { margin: 12px 0 14px; font-size: 12px; line-height: 1.65; color: #6f6878; }
+    .cept-cta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cept-btn {
+      flex: 1 1 132px; display: flex; align-items: center; justify-content: center;
+      min-height: 40px; padding: 0 12px; border-radius: 12px;
+      border: 1px solid rgba(30, 25, 35, 0.12); background: #fff; color: #3a3242;
+      font-size: 12px; font-weight: 700; text-decoration: none;
+    }
+    .cept-btn.is-primary { background: #241f2b; border-color: #241f2b; color: #fff; }
+    .cept-chips {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-top: 14px; padding-top: 14px; border-top: 1px dashed rgba(30, 25, 35, 0.14);
+    }
+    .cept-chips a {
+      display: inline-flex; align-items: center; gap: 4px; padding: 7px 10px;
+      border-radius: 999px; background: #f4f1ee; color: #4b4354;
+      font-size: 11.5px; font-weight: 600; text-decoration: none;
+    }
+    .cept-foot a:active { transform: scale(0.98); }
+    /* dark (tarot) variant */
+    .cept-foot--night {
+      background: rgba(255, 255, 255, 0.045);
+      border-color: rgba(212, 176, 106, 0.2);
+      box-shadow: none;
+      color: #f4eee2;
+    }
+    .cept-foot--night .cept-logo { background: linear-gradient(135deg, #a98ad6, #d9b878); color: #1a1424; }
+    .cept-foot--night .cept-brand-txt i { color: #918aa2; }
+    .cept-foot--night .cept-line { color: #b7aec6; }
+    .cept-foot--night .cept-btn {
+      background: rgba(255, 255, 255, 0.06); border-color: rgba(212, 176, 106, 0.26); color: #f0e7d8;
+    }
+    .cept-foot--night .cept-btn.is-primary { background: #d9b878; border-color: #d9b878; color: #231d2e; }
+    .cept-foot--night .cept-chips { border-top-color: rgba(212, 176, 106, 0.2); }
+    .cept-foot--night .cept-chips a { background: rgba(255, 255, 255, 0.07); color: #e8ddca; }
+    @media (max-width: 380px) {
+      .cept-foot { padding: 18px 14px 20px; border-radius: 18px; }
+      .cept-btn { flex: 1 1 100%; }
+    }
+  </style>
+
+  <section class="cept-foot" aria-label="Concept all 다른 콘텐츠">
+    <a class="cept-brand" href="https://ceptall.co.kr/" target="_top" rel="noopener">
+      <span class="cept-logo" aria-hidden="true">C</span>
+      <span class="cept-brand-txt"><b>Concept all</b><i>ceptall.co.kr</i></span>
+    </a>
+    <p class="cept-line">오늘의 스타일부터 한 끼 메뉴, 운세와 심리 테스트까지. ceptall.co.kr에서 이어서 즐겨보세요.</p>
+    <div class="cept-cta">
+      <a class="cept-btn is-primary" href="https://ceptall.co.kr/" target="_top" rel="noopener">Concept all 홈 바로가기</a>
+      <a class="cept-btn" href="https://ceptall.co.kr/coupangbest/" target="_top" rel="noopener">오늘의 쿠팡 특가·베스트</a>
+    </div>
+    <nav class="cept-chips" aria-label="다른 테스트·운세·게임">
+        <a href="https://ceptall.co.kr/tarot-saju/" target="_top" rel="noopener">🔮 타로·사주</a>
+        <a href="https://ceptall.co.kr/what-to-eat/" target="_top" rel="noopener">🍚 오늘 뭐 먹지</a>
+        <a href="https://ceptall.co.kr/ideal-type/" target="_top" rel="noopener">💘 이상형 도감</a>
+        <a href="https://ceptall.co.kr/mbti/" target="_top" rel="noopener">🧠 MBTI 테스트</a>
+    </nav>
+  </section>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
