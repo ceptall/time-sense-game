@@ -883,3 +883,11 @@ h1 em {
 @media (prefers-reduced-motion: reduce) {
   .screen, .countdown, .verdict-badge, .big-emoji, .result-card, .clock.blind, .btn-stop::after { animation: none !important; }
 }
+
+/* ---------- ceptall iframe embed (parent page sets the frame height) ---------- */
+html.ceptall-embed,
+html.ceptall-embed body {
+  min-height: 0 !important;
+  height: auto !important;
+}
+html.ceptall-embed #screen-play { min-height: 0 !important; }

@@ -24,7 +24,47 @@
 
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
+  <!-- ceptall embed: report content height to the parent page so the iframe fits (no inner scroll) -->
+  <script>
+  (function () {
+    if (window.parent === window) { return; }
+    document.documentElement.className += ' ceptall-embed';
+    var lastH = 0;
+    function measure() {
+      if (!document.body) { return; }
+      var h = Math.max(
+        document.body.scrollHeight,
+        document.documentElement.scrollHeight,
+        document.body.offsetHeight
+      );
+      h = Math.ceil(h);
+      if (h < 1) { return; }
+      if (h > 20000) { h = 20000; }
+      if (Math.abs(h - lastH) < 2) { return; }
+      lastH = h;
+      try { window.parent.postMessage({ type: 'ceptall-resize', height: h }, '*'); } catch (err) {}
+    }
+    window.ceptallSyncHeight = measure;
+    function boot() {
+      measure();
+      window.addEventListener('load', measure);
+      window.addEventListener('resize', measure);
+      window.addEventListener('orientationchange', measure);
+      if (document.fonts) {
+        if (document.fonts.ready) { document.fonts.ready.then(measure).catch(function () {}); }
+      }
+      if (window.ResizeObserver) { new ResizeObserver(measure).observe(document.body); }
+      var delays = [80, 300, 800, 1600, 3000];
+      for (var i = 0; i < delays.length; i++) { setTimeout(measure, delays[i]); }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+  })();
+  </script>
 </head>
 <body>
   <canvas id="confetti" aria-hidden="true"></canvas>
