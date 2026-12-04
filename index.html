@@ -33,11 +33,8 @@
     var lastH = 0;
     function measure() {
       if (!document.body) { return; }
-      var h = Math.max(
-        document.body.scrollHeight,
-        document.documentElement.scrollHeight,
-        document.body.offsetHeight
-      );
+      var b = document.body;
+      var h = Math.max(b.scrollHeight, b.offsetHeight);
       h = Math.ceil(h);
       if (h < 1) { return; }
       if (h > 20000) { h = 20000; }
