@@ -31,7 +31,9 @@
     if (window.parent === window) { return; }
     document.documentElement.className += ' ceptall-embed';
     var lastH = 0;
+    var armed = document.readyState === 'complete';
     function measure() {
+      if (!armed) { return; }
       if (!document.body) { return; }
       var b = document.body;
       var h = Math.max(b.scrollHeight, b.offsetHeight);
@@ -44,8 +46,8 @@
     }
     window.ceptallSyncHeight = measure;
     function boot() {
-      measure();
-      window.addEventListener('load', measure);
+      window.addEventListener('load', function () { armed = true; measure(); });
+      setTimeout(function () { armed = true; measure(); }, 1500);
       window.addEventListener('resize', measure);
       window.addEventListener('orientationchange', measure);
       if (document.fonts) {
