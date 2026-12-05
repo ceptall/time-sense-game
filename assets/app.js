@@ -10,6 +10,9 @@
   const MAX_T = 10;
   const VISIBLE_MS = 1500;
   const STREAK_WINDOW = 30 * 60 * 1000; // 30분 안에 이어서 하면 연속 도전
+  // 도전장·결과 공유 링크는 항상 워드프레스 공개 페이지로 만든다.
+  // (게임이 ceptall.co.kr/time-sense/ 안 iframe으로 떠 있으면 location은 github.io라서 고정값 사용)
+  const PUBLIC_URL = 'https://ceptall.co.kr/time-sense/';
 
   /* ---------- storage ---------- */
   let store = {};
@@ -129,7 +132,7 @@
   }
 
   function buildChallengeUrl(r) {
-    const url = new URL(location.origin + location.pathname);
+    const url = new URL(PUBLIC_URL);
     url.searchParams.set('target', fmt(r.target));
     url.searchParams.set('c_time', fmt(r.actual));
     url.searchParams.set('c_name', nickname());
@@ -542,7 +545,7 @@
   async function shareResult() {
     const r = state.result;
     if (!r) return;
-    const url = location.origin + location.pathname;
+    const url = PUBLIC_URL;
     const text = resultText(r);
     if (navigator.share) {
       try {
