@@ -67,10 +67,67 @@ body::before {
 /* ---------- brand ---------- */
 .brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding: 6px 4px 22px;
+}
+
+/* ---------- language picker ---------- */
+.brand-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.lang-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.lang-sel {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  border: 1px solid rgba(16, 32, 31, 0.14);
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--teal-deep);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+  padding: 6px 22px 6px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 5px 14px -10px rgba(6, 78, 72, 0.6);
+  transition: border-color 0.15s, background 0.15s;
+  max-width: 104px;
+}
+.lang-sel:hover {
+  border-color: rgba(16, 32, 31, 0.26);
+}
+.lang-sel:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+.lang-slot::after {
+  content: "";
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -4px;
+  border-right: 1.6px solid var(--muted);
+  border-bottom: 1.6px solid var(--muted);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+@media (max-width: 400px) {
+  .brand-sub {
+    display: none;
+  }
 }
 .brand-mark {
   display: inline-flex;

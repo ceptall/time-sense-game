@@ -14,6 +14,13 @@
   // (게임이 ceptall.co.kr/time-sense/ 안 iframe으로 떠 있으면 location은 github.io라서 고정값 사용)
   const PUBLIC_URL = 'https://ceptall.co.kr/time-sense/';
 
+  /* ---------- i18n ---------- */
+  const I18N = window.CeptallI18N;
+  const T = (k, v) => I18N.t(k, v);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]
+  ));
+
   /* ---------- storage ---------- */
   let store = {};
   try {
@@ -36,72 +43,26 @@
   const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
   const fmt = (n) => round2(n).toFixed(2);
   const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const unit = () => T('unit_sec');              // 초 / s / 秒 / s / 秒
+  const dur = (n) => fmt(n) + unit();            // 7.77초 / 7.77 s
 
   function randomTarget() {
     const t = Math.round((MIN_T + Math.random() * (MAX_T - MIN_T)) * 100) / 100;
     return Math.min(MAX_T, Math.max(MIN_T, t));
   }
 
-  /* ---------- grades ---------- */
-  const GRADES = [
-    {
-      max: 0.05, key: 'S+', name: '신의 손',
-      lines: [
-        '당신의 몸속에 원자시계가 있네요.',
-        '이건 감이 아니라 계측기입니다.',
-        '0.05초? 눈 감고도 되겠어요.',
-        '손끝에서 초침 소리가 들려요.'
-      ]
-    },
-    {
-      max: 0.12, key: 'S', name: '타고난 초침',
-      lines: [
-        '프로 타이머의 손끝이 느껴져요.',
-        '상위 1%의 시간 감각이에요.',
-        '이 정도면 S+는 시간문제예요.',
-        '박수 대신 초침이 울립니다.'
-      ]
-    },
-    {
-      max: 0.25, key: 'A', name: '정확한 편',
-      lines: [
-        '꽤 정확해요. 한 번만 더!',
-        '좋아요. 0.1초 벽만 넘으면 S예요.',
-        '이 정도면 일상생활엔 지장 없어요.',
-        '시계가 살짝 고개를 끄덕였어요.'
-      ]
-    },
-    {
-      max: 0.50, key: 'B', name: '평균 이상',
-      lines: [
-        '평균은 합니다. 근데 우리는 S+를 노리죠.',
-        '나쁘지 않아요. 한 번 더 가볼까요?',
-        '0.3초의 아쉬움, 다음엔 없을 거예요.',
-        '몸은 기억하고 있어요. 조금만 더!'
-      ]
-    },
-    {
-      max: 1.00, key: 'C', name: '조금 더 집중',
-      lines: [
-        '시계가 "나 여기 있어요" 하고 손 흔들었어요.',
-        '다음엔 숨을 세 번 쉬고 멈춰봐요.',
-        '오차보다 우정이 커요. 괜찮아요.',
-        '아직 워밍업이죠? 한 번 더!'
-      ]
-    },
-    {
-      max: Infinity, key: 'D', name: '시계 실종',
-      lines: [
-        '...시계는 어디로 갔을까요?',
-        '혹시 그 사이 커피 마시러 가셨나요?',
-        '재도전은 언제나 환영이에요.',
-        '이건 시간 감각이 아니라 시간 여행이에요.'
-      ]
-    }
-  ];
+  /* ---------- grades (localized on every read) ---------- */
+  const GRADE_ORDER = ['S+', 'S', 'A', 'B', 'C', 'D'];
+  const GRADE_MAX = { 'S+': 0.05, S: 0.12, A: 0.25, B: 0.50, C: 1.00, D: Infinity };
 
   function gradeOf(err) {
-    return GRADES.find((g) => err <= g.max) || GRADES[GRADES.length - 1];
+    let key = 'D';
+    for (let i = 0; i < GRADE_ORDER.length; i++) {
+      if (err <= GRADE_MAX[GRADE_ORDER[i]]) { key = GRADE_ORDER[i]; break; }
+    }
+    const pack = I18N.raw('grades') || {};
+    const g = pack[key] || { name: key, lines: [''] };
+    return { key: key, max: GRADE_MAX[key], name: g.name, lines: g.lines };
   }
 
   /* ---------- challenge URL ---------- */
@@ -119,7 +80,7 @@
     const time = isFinite(c) ? round2(c) : null;
 
     const rawName = (p.get('c_name') || '').replace(/[<>]/g, '').trim().slice(0, 12);
-    const name = rawName || '도전자';
+    const name = rawName || T('nick_default');
     const diff = p.get('c_diff') === 'hard' ? 'hard' : 'normal';
 
     return {
@@ -142,8 +103,8 @@
 
   function clearChallenge() {
     state.challenge = null;
-    try { history.replaceState({}, '', location.pathname); } catch (e) { /* ignore */ }
-    document.title = '시간 감각 테스트 | 숫자가 사라지면 딱 멈춰봐';
+    try { history.replaceState({}, '', I18N.queryVars({ target: null, c_time: null, c_name: null, c_diff: null })); } catch (e) { /* ignore */ }
+    document.title = T('html_title');
   }
 
   /* ---------- state ---------- */
@@ -179,25 +140,26 @@
 
     if (c) {
       banner.classList.remove('hidden');
-      $('#duel-name').textContent = c.name;
-      $('#duel-target').textContent = fmt(c.target) + '초';
+      $('#duel-head').innerHTML = T('duel_head', { name: esc(c.name) });
+      let line = T('duel_target', { target: dur(c.target) });
       if (c.time !== null) {
-        $('#duel-time').textContent = fmt(c.time) + '초';
-        $('#duel-err-wrap').innerHTML = '(오차 <b>' + fmt(c.err) + '초</b>)';
+        line += ' / ' + T('duel_opp', { time: dur(c.time) }) + ' ' + T('duel_err', { err: dur(c.err) });
       } else {
-        $('#duel-time').textContent = '미공개';
-        $('#duel-err-wrap').innerHTML = '';
+        line += ' / ' + T('duel_opp', { time: esc(T('duel_hidden')) });
       }
-      $('#intro-target').innerHTML = fmt(c.target) + '<span>초</span>';
-      $('#intro-target-sub').textContent = '도전장 목표로 고정돼요';
-      $('#start-btn').textContent = '도전장 수락 →';
+      $('#duel-line').innerHTML = line;
+      $('#intro-target').innerHTML = fmt(c.target) + '<span>' + unit() + '</span>';
+      $('#intro-target-sub').textContent = T('intro_sub_fixed');
+      $('#start-btn').textContent = T('start_btn_duel');
       $('#practice-btn').classList.remove('hidden');
+      document.title = T('doc_title_duel', { name: c.name });
     } else {
       banner.classList.add('hidden');
-      $('#intro-target').innerHTML = '?<span>초</span>';
-      $('#intro-target-sub').textContent = '매 라운드 3.00 ~ 10.00초 사이 랜덤';
-      $('#start-btn').textContent = '도전 시작 →';
+      $('#intro-target').innerHTML = '?<span>' + unit() + '</span>';
+      $('#intro-target-sub').textContent = T('intro_sub_random');
+      $('#start-btn').textContent = T('start_btn');
       $('#practice-btn').classList.add('hidden');
+      document.title = T('html_title');
     }
 
     state.diff = c ? c.diff : store.diff;
@@ -207,12 +169,8 @@
 
     $('#stat-best').innerHTML = store.bestErr === null
       ? '—'
-      : fmt(store.bestErr) + '<small>초</small>';
-    $('#stat-streak').innerHTML = store.streak + '<small>회</small>';
-
-    document.title = c
-      ? '🔥 ' + c.name + '님의 도전장 | 시간 감각 테스트'
-      : '시간 감각 테스트 | 숫자가 사라지면 딱 멈춰봐';
+      : fmt(store.bestErr) + '<small>' + unit() + '</small>';
+    $('#stat-streak').innerHTML = store.streak + '<small>' + T('unit_count') + '</small>';
   }
 
   /* ---------- round flow ---------- */
@@ -229,11 +187,7 @@
     state.target = state.challenge ? state.challenge.target : randomTarget();
     state.diff = state.challenge ? state.challenge.diff : state.diff;
 
-    $('#ready-kicker').textContent = state.challenge ? '도전장 목표' : '이번 목표';
-    $('#ready-target').innerHTML = fmt(state.target) + '<span>초</span>';
-    $('#ready-hint').textContent = state.diff === 'hard'
-      ? '처음부터 숫자가 가려져요. 감으로!'
-      : '1.5초까지 숫자가 보여요';
+    refreshReadyLabels();
     const cd = $('#countdown');
     cd.textContent = '3';
     cd.classList.remove('go');
@@ -242,18 +196,27 @@
     countdownSeq();
   }
 
+  function refreshReadyLabels() {
+    $('#ready-kicker').textContent = state.challenge ? T('ready_kicker_duel') : T('ready_kicker');
+    $('#ready-target').innerHTML = fmt(state.target) + '<span>' + unit() + '</span>';
+    $('#ready-hint').textContent = state.diff === 'hard'
+      ? T('ready_hint_hard')
+      : T('ready_hint_normal');
+  }
+
   function countdownSeq() {
-    const order = ['3', '2', '1', '시작!'];
+    const order = ['3', '2', '1', T('countdown_go')];
+    const goText = T('countdown_go');
     order.forEach((txt, i) => {
       state.timers.push(setTimeout(() => {
         if (state.phase !== 'prep') return;
         const cd = $('#countdown');
         cd.textContent = txt;
-        cd.classList.toggle('go', txt === '시작!');
+        cd.classList.toggle('go', txt === goText);
         cd.style.animation = 'none';
         void cd.offsetWidth;
         cd.style.animation = '';
-        if (txt === '시작!') {
+        if (txt === goText) {
           state.timers.push(setTimeout(beginPlay, 420));
         }
       }, i * 600));
@@ -266,8 +229,7 @@
     state.blind = state.diff === 'hard';
     showScreen('play');
 
-    $('#play-target').textContent = fmt(state.target) + '초';
-    $('#play-diff').textContent = state.diff === 'hard' ? '하드' : '일반';
+    refreshPlayLabels();
 
     const bar = $('#reveal-bar');
     bar.classList.toggle('hard', state.diff === 'hard');
@@ -279,14 +241,19 @@
     clock.classList.remove('blind');
     clock.textContent = '0.00';
     $('#blind-note').classList.add('hidden');
-    $('#play-hint').textContent = state.diff === 'hard'
-      ? '처음부터 가려져 있어요. 감으로 멈추세요!'
-      : '숫자가 사라지면 감으로 멈추세요!';
 
     if (state.blind) enterBlind(true);
 
     state.startAt = performance.now();
     loop();
+  }
+
+  function refreshPlayLabels() {
+    $('#play-target').textContent = dur(state.target);
+    $('#play-diff').textContent = state.diff === 'hard' ? T('diff_hard') : T('diff_normal');
+    $('#play-hint').textContent = state.diff === 'hard'
+      ? T('play_hint_hard')
+      : T('play_hint_normal');
   }
 
   function enterBlind(initial) {
@@ -295,7 +262,7 @@
     clock.classList.add('blind');
     clock.textContent = '?.??';
     const note = $('#blind-note');
-    note.textContent = initial ? '지금부터는 감으로!' : '숫자가 사라졌어요. 감으로!';
+    note.textContent = initial ? T('blind_first') : T('blind_later');
     note.classList.remove('hidden');
     mapNoteAnim(note);
   }
@@ -338,7 +305,6 @@
     const target = state.target;
     const signed = round2(actual - target);
     const err = round2(Math.abs(actual - target));
-    const g = gradeOf(err);
 
     const prevBest = store.bestErr;
     const isBest = prevBest === null || err < prevBest;
@@ -355,19 +321,21 @@
     save();
 
     const verdict = computeVerdict(err);
-    state.result = { target, actual, err, signed, grade: g, isBest, first: prevBest === null, verdict, diff: state.diff };
+    state.result = { target, actual, err, signed, isBest, first: prevBest === null, verdict, diff: state.diff };
 
     renderResult(state.result);
     showScreen('result');
   }
 
   /* ---------- result render ---------- */
-  function renderResult(r) {
+  function renderResult(r, opts) {
+    const quiet = !!(opts && opts.quiet);
     const shell = $('#result-shell');
     const card = $('#result-card');
     const verdictEl = $('#verdict');
     const bigEmoji = $('#big-emoji');
     const v = r.verdict;
+    const g = gradeOf(r.err);
 
     shell.classList.remove('is-win', 'is-lose', 'is-draw');
     card.classList.remove('shake', 'bad');
@@ -385,74 +353,65 @@
         shell.classList.add('is-win');
         win = true;
         $('#verdict-badge').textContent = '🏆';
-        $('#verdict-title').textContent = '승리!';
-        $('#verdict-sub').textContent = rand([
-          '완벽한 시간 지배자! 상대를 ' + fmt(v.delta) + '초 차로 압도했습니다!',
-          '손끝이 계측기! ' + fmt(v.delta) + '초 차로 이겼어요!',
-          '이건 거의 반칙이에요. ' + fmt(v.delta) + '초 차 승리!'
-        ]);
+        $('#verdict-title').textContent = T('verdict_win');
+        $('#verdict-sub').textContent = T(rand(['win_sub_1', 'win_sub_2', 'win_sub_3']), { delta: fmt(v.delta) });
       } else if (v.res === 'lose') {
         shell.classList.add('is-lose');
         lose = true;
         const emoji = rand(['🫠', '🤪', '🤡', '😵‍💫', '🙃']);
         $('#verdict-badge').textContent = emoji;
-        $('#verdict-title').textContent = '패배!';
-        $('#verdict-sub').textContent = rand([
-          '앗... 시계가 고장 난 건 아니죠? ' + fmt(v.delta) + '초 차로 아쉽게 패배!',
-          '그 사이 커피 한 잔 드셨나요? ' + fmt(v.delta) + '초 차 패배!',
-          '시계가 잠깐 도망갔나 봐요. ' + fmt(v.delta) + '초 차 패배!',
-          '0.1초의 무게를 오늘 배웠습니다. ' + fmt(v.delta) + '초 차 패배!'
-        ]);
+        $('#verdict-title').textContent = T('verdict_lose');
+        $('#verdict-sub').textContent = T(rand(['lose_sub_1', 'lose_sub_2', 'lose_sub_3', 'lose_sub_4']), { delta: fmt(v.delta) });
       } else {
         shell.classList.add('is-draw');
         $('#verdict-badge').textContent = '🤝';
-        $('#verdict-title').textContent = '무승부!';
-        $('#verdict-sub').textContent = '소름 돋는 동점! 두 사람 다 신의 손이네요. 재대결 각!';
+        $('#verdict-title').textContent = T('verdict_draw');
+        $('#verdict-sub').textContent = T('verdict_draw_sub');
       }
     }
 
     /* grade + card */
-    $('#grade').textContent = r.grade.key;
-    $('#grade-name').textContent = r.grade.name;
-    $('#grade-badge').dataset.grade = r.grade.key;
+    $('#grade').textContent = g.key;
+    $('#grade-name').textContent = g.name;
+    $('#grade-badge').dataset.grade = g.key;
 
-    let line = rand(r.grade.lines);
-    if (r.isBest && r.grade.key === 'S+') line = '신기록! ' + line;
+    let line = rand(g.lines);
+    if (r.isBest && g.key === 'S+') line = T('new_record_prefix') + line;
     $('#oneliner').textContent = line;
 
-    $('#r-target').textContent = fmt(r.target) + '초';
-    $('#r-actual').textContent = fmt(r.actual) + '초';
-    $('#r-error').textContent = fmt(r.err) + '초';
+    $('#r-target').textContent = dur(r.target);
+    $('#r-actual').textContent = dur(r.actual);
+    $('#r-error').textContent = dur(r.err);
 
     if (r.err === 0) {
-      $('#err-detail').textContent = '정확히 일치! 소름 돋는 타이밍이에요.';
+      $('#err-detail').textContent = T('err_exact');
     } else if (r.signed < 0) {
-      $('#err-detail').textContent = '목표보다 ' + fmt(r.err) + '초 빨랐어요';
+      $('#err-detail').textContent = T('err_fast', { err: fmt(r.err) });
     } else {
-      $('#err-detail').textContent = '목표보다 ' + fmt(r.err) + '초 느렸어요';
+      $('#err-detail').textContent = T('err_slow', { err: fmt(r.err) });
     }
 
     /* duel compare */
     const cmp = $('#duel-compare');
     if (v) {
       cmp.classList.remove('hidden');
-      $('#cmp-me').textContent = fmt(r.err) + '초';
+      $('#cmp-me').textContent = dur(r.err);
       $('#cmp-name').textContent = v.name;
-      $('#cmp-opp').textContent = fmt(v.oppErr) + '초';
+      $('#cmp-opp').textContent = dur(v.oppErr);
     } else {
       cmp.classList.add('hidden');
     }
 
     /* big emoji for single play */
     if (!v) {
-      if (r.grade.key === 'S+') {
+      if (g.key === 'S+') {
         bigEmoji.textContent = '⚡';
         bigEmoji.className = 'big-emoji pop';
       } else if (sideBad(r.err)) {
         bigEmoji.textContent = rand(['🫠', '🤪', '🤡', '🙃']);
         bigEmoji.className = 'big-emoji wobble';
         lose = true;
-      } else if (r.grade.key === 'S') {
+      } else if (g.key === 'S') {
         bigEmoji.textContent = '🎯';
         bigEmoji.className = 'big-emoji pop';
       }
@@ -460,19 +419,19 @@
       /* keep verdict emoji only */
     }
 
-    if (lose) {
+    if (lose && !quiet) {
       card.classList.add('shake', 'bad');
       setTimeout(() => card.classList.remove('shake'), 700);
     }
 
     /* stats */
-    $('#r-stat-best').innerHTML = store.bestErr === null ? '—' : fmt(store.bestErr) + '<small>초</small>';
-    $('#r-best-label').textContent = (r.isBest && !r.first) ? '최고 기록 (🎉 신기록!)' : '최고 기록(오차)';
-    $('#r-stat-streak').innerHTML = store.streak + '<small>회</small>';
+    $('#r-stat-best').innerHTML = store.bestErr === null ? '—' : fmt(store.bestErr) + '<small>' + unit() + '</small>';
+    $('#r-best-label').textContent = (r.isBest && !r.first) ? T('best_label_new') : T('best_label');
+    $('#r-stat-streak').innerHTML = store.streak + '<small>' + T('unit_count') + '</small>';
 
     /* buttons */
-    $('#challenge-btn').textContent = v ? '🔥 내 기록으로 반격 도전장 보내기' : '🔥 친구에게 도전장 보내기';
-    $('#again-btn').textContent = v ? '새 랜덤 목표 시작 →' : '새 목표로 다시 도전 →';
+    $('#challenge-btn').textContent = v ? T('challenge_btn_duel') : T('challenge_btn');
+    $('#again-btn').textContent = v ? T('again_btn_duel') : T('again_btn');
 
     /* nickname */
     const nick = $('#nickname');
@@ -481,8 +440,8 @@
     $('#link-input').value = '';
 
     /* celebration */
-    const celebrate = (v && v.res === 'win') || r.grade.key === 'S+' || (r.isBest && r.err <= 0.12);
-    if (celebrate) burstConfetti();
+    const celebrate = (v && v.res === 'win') || g.key === 'S+' || (r.isBest && r.err <= 0.12);
+    if (celebrate && !quiet) burstConfetti();
   }
 
   function sideBad(err) {
@@ -492,7 +451,7 @@
   /* ---------- nickname ---------- */
   function nickname() {
     const raw = ($('#nickname').value || '').replace(/[<>]/g, '').trim().slice(0, 12);
-    return raw || '도전자';
+    return raw || T('nick_default');
   }
 
   /* ---------- share / copy ---------- */
@@ -529,15 +488,21 @@
   }
 
   function resultText(r) {
-    const base = '목표 ' + fmt(r.target) + '초에 ' + fmt(r.actual) + '초로 멈춤! 오차 ' + fmt(r.err) + '초(' + r.grade.name + ')';
+    const g = gradeOf(r.err);
+    const base = T('result_text', {
+      target: fmt(r.target),
+      actual: fmt(r.actual),
+      err: fmt(r.err),
+      grade: g.name
+    });
     if (r.verdict) {
       const v = r.verdict;
       const tag = v.res === 'win'
-        ? '🏆 ' + fmt(v.delta) + '초 차 승리'
+        ? T('tag_win', { delta: fmt(v.delta) })
         : v.res === 'lose'
-          ? '🫠 ' + fmt(v.delta) + '초 차 패배'
-          : '🤝 무승부';
-      return '⚔️ 도전장 대결 — ' + tag + '! ' + base;
+          ? T('tag_lose', { delta: fmt(v.delta) })
+          : T('tag_draw');
+      return T('result_text_duel', { tag: tag, base: base });
     }
     return base;
   }
@@ -549,14 +514,14 @@
     const text = resultText(r);
     if (navigator.share) {
       try {
-        await navigator.share({ title: '시간 감각 테스트', text, url });
+        await navigator.share({ title: T('share_title'), text, url });
         return;
       } catch (e) {
         if (e && e.name === 'AbortError') return;
       }
     }
     const ok = await copyText(text + '\n' + url);
-    toast(ok ? '결과를 복사했어요! 붙여넣기 해보세요.' : '복사가 안 됐어요. 화면을 길게 눌러 복사해 주세요.');
+    toast(ok ? T('toast_result_copied') : T('toast_copy_fail'));
   }
 
   async function sendChallenge() {
@@ -569,18 +534,23 @@
     linkInput.value = url;
     $('#link-wrap').classList.remove('hidden');
 
-    const text = '🔥 ' + nickname() + '의 도전장! 목표 ' + fmt(r.target) + '초, 내 기록 ' + fmt(r.actual) + '초(오차 ' + fmt(r.err) + '초). 이길 수 있으면 멈춰보세요!';
+    const text = T('challenge_text', {
+      name: nickname(),
+      target: fmt(r.target),
+      time: fmt(r.actual),
+      err: fmt(r.err)
+    });
     if (navigator.share) {
       try {
-        await navigator.share({ title: '시간 감각 도전장', text, url });
-        toast('도전장을 보냈어요!');
+        await navigator.share({ title: T('share_title_challenge'), text, url });
+        toast(T('toast_challenge_sent'));
         return;
       } catch (e) {
         if (e && e.name === 'AbortError') return;
       }
     }
     const ok = await copyText(url);
-    toast(ok ? '도전장 링크를 복사했어요! 친구에게 붙여넣기 하세요.' : '링크가 아래에 있어요. 길게 눌러 복사해 주세요.');
+    toast(ok ? T('toast_challenge_copied') : T('toast_link_below'));
   }
 
   /* ---------- confetti ---------- */
@@ -672,6 +642,19 @@
     requestAnimationFrame(frame);
   }
 
+  /* ---------- language change ---------- */
+  function onLangChange() {
+    if (state.screen === 'result' && state.result) {
+      renderResult(state.result, { quiet: true });
+    } else if (state.screen === 'intro') {
+      renderIntro();
+    } else if (state.screen === 'ready') {
+      refreshReadyLabels();
+    } else if (state.screen === 'play') {
+      refreshPlayLabels();
+    }
+  }
+
   /* ---------- events ---------- */
   function bind() {
     document.querySelectorAll('.diff-card').forEach((el) => {
@@ -703,7 +686,7 @@
       const url = $('#link-input').value;
       if (!url) return;
       const ok = await copyText(url);
-      toast(ok ? '도전장 링크를 복사했어요!' : '복사가 안 됐어요. 길게 눌러 복사해 주세요.');
+      toast(ok ? T('toast_challenge_copied') : T('toast_challenge_copy_fail'));
     });
 
     $('#again-btn').addEventListener('click', () => {
@@ -743,6 +726,8 @@
   }
 
   /* ---------- boot ---------- */
+  I18N.init({ mount: '#lang-slot' });
+  I18N.onChange(onLangChange);
   state.challenge = parseChallenge();
   if (state.challenge) state.diff = state.challenge.diff;
   bind();

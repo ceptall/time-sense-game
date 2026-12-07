@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-title-key="html_title">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -24,7 +24,7 @@
 
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=8" />
   <!-- ceptall embed: report content height to the parent page so the iframe fits (no inner scroll) -->
   <script>
   (function () {
@@ -70,21 +70,24 @@
 
   <main class="app">
     <header class="brand">
-      <span class="brand-mark"><span class="dot">⏱</span>시간 감각 연구소</span>
-      <span class="brand-sub">TIME SENSE LAB</span>
+      <span class="brand-mark"><span class="dot">⏱</span><span data-i18n="brand">시간 감각 연구소</span></span>
+      <div class="brand-right">
+        <span class="brand-sub" data-i18n="brand_sub">TIME SENSE LAB</span>
+        <div class="lang-slot" id="lang-slot"></div>
+      </div>
     </header>
 
     <!-- ================= INTRO ================= -->
     <section id="screen-intro" class="screen hidden">
-      <span class="pill">⏱️ 5번째 미니게임 · 시간 감각 테스트</span>
-      <h1>당신의 몸속 시계는<br /><em>몇 초</em>를 셀까?</h1>
-      <p class="lead">목표 시간이 주어지고, 숫자가 사라집니다. 그 순간부터는 오직 감. 딱 맞춰 멈춰보세요.</p>
+      <span class="pill" data-i18n="pill">⏱️ 5번째 미니게임 · 시간 감각 테스트</span>
+      <h1 data-i18n-html="hero_h1">당신의 몸속 시계는<br /><em>몇 초</em>를 셀까?</h1>
+      <p class="lead" data-i18n="lead">목표 시간이 주어지고, 숫자가 사라집니다. 그 순간부터는 오직 감. 딱 맞춰 멈춰보세요.</p>
 
       <!-- duel banner -->
       <div class="duel-banner hidden" id="duel-banner" aria-live="polite">
-        <p class="duel-head"><span class="flame">🔥</span><b id="duel-name">도전자</b>님의 도전장!</p>
-        <p class="duel-line">목표 <b id="duel-target">7.77초</b> / 상대 기록 <b id="duel-time">7.74초</b> <span id="duel-err-wrap">(오차 <b id="duel-err">0.03초</b>)</span></p>
-        <p class="duel-note">같은 목표로 겨뤄요. 오차가 더 작으면 승리!</p>
+        <p class="duel-head" id="duel-head">🔥 <b>도전자</b>님의 도전장!</p>
+        <p class="duel-line" id="duel-line">목표 <b>7.77초</b> / 상대 기록 <b>7.74초</b> (오차 <b>0.03초</b>)</p>
+        <p class="duel-note" data-i18n="duel_note">같은 목표로 겨뤄요. 오차가 더 작으면 승리!</p>
       </div>
 
       <div class="hero-card">
@@ -97,47 +100,47 @@
         <p class="hero-sub" id="intro-target-sub">매 라운드 3.00 ~ 10.00초 사이 랜덤</p>
       </div>
 
-      <div class="diff-title">난이도</div>
-      <div class="diff-grid" role="group" aria-label="난이도 선택">
+      <div class="diff-title" data-i18n="diff_title">난이도</div>
+      <div class="diff-grid" role="group" aria-label="난이도 선택" data-i18n-attr="aria-label:aria_diff">
         <button class="diff-card selected" data-diff="normal" type="button">
           <span class="diff-emoji">🙂</span>
-          <b>일반</b>
-          <span class="diff-desc">1.5초까지 숫자가 보여요</span>
+          <b data-i18n="diff_normal">일반</b>
+          <span class="diff-desc" data-i18n="diff_normal_desc">1.5초까지 숫자가 보여요</span>
         </button>
         <button class="diff-card" data-diff="hard" type="button">
           <span class="diff-emoji">😤</span>
-          <b>하드</b>
-          <span class="diff-desc">처음부터 가려져요</span>
+          <b data-i18n="diff_hard">하드</b>
+          <span class="diff-desc" data-i18n="diff_hard_desc">처음부터 가려져요</span>
         </button>
       </div>
 
       <div class="stats">
         <div class="stat">
           <b id="stat-best">—</b>
-          <span>최고 기록(오차)</span>
+          <span data-i18n="stat_best">최고 기록(오차)</span>
         </div>
         <div class="stat">
-          <b id="stat-streak">0<small>회</small></b>
-          <span>연속 도전</span>
+          <b id="stat-streak">0<small data-i18n="unit_count">회</small></b>
+          <span data-i18n="stat_streak">연속 도전</span>
         </div>
       </div>
 
-      <button class="btn btn-primary" id="start-btn" type="button">도전 시작 →</button>
+      <button class="btn btn-primary" id="start-btn" type="button" data-i18n="start_btn">도전 시작 →</button>
 
       <div class="rules">
-        <div class="rule"><span class="rule-n">1</span><p>목표 시간을 확인해요</p></div>
-        <div class="rule"><span class="rule-n">2</span><p>숫자가 사라지면 감으로</p></div>
-        <div class="rule"><span class="rule-n">3</span><p>딱 맞는 순간 멈추기!</p></div>
+        <div class="rule"><span class="rule-n">1</span><p data-i18n="rule1">목표 시간을 확인해요</p></div>
+        <div class="rule"><span class="rule-n">2</span><p data-i18n="rule2">숫자가 사라지면 감으로</p></div>
+        <div class="rule"><span class="rule-n">3</span><p data-i18n="rule3">딱 맞는 순간 멈추기!</p></div>
       </div>
 
-      <button class="link-btn hidden" id="practice-btn" type="button">도전장 없이 랜덤 목표로 연습하기</button>
+      <button class="link-btn hidden" id="practice-btn" type="button" data-i18n="practice_btn">도전장 없이 랜덤 목표로 연습하기</button>
 
       <div class="grade-strip">
         <span class="g g-sp">S+</span><span class="g g-s">S</span><span class="g g-a">A</span><span class="g g-b">B</span><span class="g g-c">C</span>
-        <span class="grade-strip-txt">오차 0.05초 이내면 <b>신의 손</b></span>
+        <span class="grade-strip-txt" data-i18n-html="grade_strip">오차 0.05초 이내면 <b>신의 손</b></span>
       </div>
 
-      <footer class="foot">
+      <footer class="foot" data-i18n-html="foot_intro">
         시간 감각 테스트 · 3초에서 10초 사이, 당신의 감각은?<br />
         기록은 이 브라우저에만 저장돼요.
       </footer>
@@ -147,15 +150,15 @@
     <section id="screen-ready" class="screen hidden">
       <p class="ready-kicker" id="ready-kicker">이번 목표</p>
       <div class="ready-target" id="ready-target">7.77<span>초</span></div>
-      <p class="ready-hint" id="ready-hint">숫자가 사라지면 감으로 멈추세요</p>
+      <p class="ready-hint" id="ready-hint" data-i18n="ready_hint_default">숫자가 사라지면 감으로 멈추세요</p>
       <div class="countdown" id="countdown" aria-live="assertive">3</div>
-      <button class="link-btn" id="ready-cancel" type="button">취소</button>
+      <button class="link-btn" id="ready-cancel" type="button" data-i18n="cancel">취소</button>
     </section>
 
     <!-- ================= PLAY ================= -->
     <section id="screen-play" class="screen hidden">
       <div class="play-top">
-        <span class="target-chip">목표 <b id="play-target">7.77초</b></span>
+        <span class="target-chip"><span data-i18n="play_target">목표</span> <b id="play-target">7.77초</b></span>
         <span class="diff-chip" id="play-diff">일반</span>
       </div>
 
@@ -163,16 +166,16 @@
 
       <div class="clock-wrap">
         <div class="clock" id="clock">0.00</div>
-        <div class="clock-unit">초</div>
+        <div class="clock-unit" data-i18n="unit_sec">초</div>
         <div class="blind-note hidden" id="blind-note">지금부터는 감으로!</div>
       </div>
 
-      <p class="play-hint" id="play-hint">1.5초 뒤 숫자가 사라져요</p>
+      <p class="play-hint" id="play-hint" data-i18n="play_hint_start">1.5초 뒤 숫자가 사라져요</p>
 
       <button class="btn btn-stop" id="stop-btn" type="button">
-        <span class="stop-dot"></span>지금 멈추기!
+        <span class="stop-dot"></span><span data-i18n="stop_btn">지금 멈추기!</span>
       </button>
-      <p class="key-hint">스페이스바로도 멈출 수 있어요</p>
+      <p class="key-hint" data-i18n="key_hint">스페이스바로도 멈출 수 있어요</p>
     </section>
 
     <!-- ================= RESULT ================= -->
@@ -195,14 +198,14 @@
           <p class="oneliner" id="oneliner"></p>
 
           <div class="num-grid">
-            <div class="num"><span>목표</span><b id="r-target">7.77초</b></div>
-            <div class="num"><span>멈춘 시간</span><b id="r-actual">7.75초</b></div>
-            <div class="num accent"><span>오차</span><b id="r-error">0.02초</b></div>
+            <div class="num"><span data-i18n="r_target">목표</span><b id="r-target">7.77초</b></div>
+            <div class="num"><span data-i18n="r_actual">멈춘 시간</span><b id="r-actual">7.75초</b></div>
+            <div class="num accent"><span data-i18n="r_error">오차</span><b id="r-error">0.02초</b></div>
           </div>
           <p class="err-detail" id="err-detail">목표보다 0.02초 빨랐어요</p>
 
           <div class="duel-compare hidden" id="duel-compare">
-            <div class="cmp"><span>나</span><b id="cmp-me">0.02초</b></div>
+            <div class="cmp"><span data-i18n="me">나</span><b id="cmp-me">0.02초</b></div>
             <span class="cmp-vs">VS</span>
             <div class="cmp"><span id="cmp-name">도전자</span><b id="cmp-opp">0.03초</b></div>
           </div>
@@ -215,25 +218,25 @@
           <span id="r-best-label">최고 기록(오차)</span>
         </div>
         <div class="stat">
-          <b id="r-stat-streak">0<small>회</small></b>
-          <span>연속 도전</span>
+          <b id="r-stat-streak">0<small data-i18n="unit_count">회</small></b>
+          <span data-i18n="stat_streak">연속 도전</span>
         </div>
       </div>
 
       <div class="challenge-box">
-        <label class="field-label" for="nickname">도전장에 내 이름 남기기 <span>(선택)</span></label>
-        <input id="nickname" class="nick-input" type="text" maxlength="12" autocomplete="nickname" placeholder="도전자" />
-        <button class="btn btn-primary" id="challenge-btn" type="button">🔥 친구에게 도전장 보내기</button>
+        <label class="field-label" for="nickname" data-i18n-html="challenge_label">도전장에 내 이름 남기기 <span>(선택)</span></label>
+        <input id="nickname" class="nick-input" type="text" maxlength="12" autocomplete="nickname" placeholder="도전자" data-i18n-ph="nick_ph" />
+        <button class="btn btn-primary" id="challenge-btn" type="button" data-i18n="challenge_btn">🔥 친구에게 도전장 보내기</button>
         <div class="link-wrap hidden" id="link-wrap">
-          <input class="link-input" id="link-input" type="text" readonly aria-label="도전장 링크" />
-          <button class="link-copy" id="link-copy" type="button">복사</button>
+          <input class="link-input" id="link-input" type="text" readonly aria-label="도전장 링크" data-i18n-attr="aria-label:aria_challenge_link" />
+          <button class="link-copy" id="link-copy" type="button" data-i18n="link_copy">복사</button>
         </div>
-        <button class="btn btn-outline" id="share-btn" type="button">결과 공유하기</button>
+        <button class="btn btn-outline" id="share-btn" type="button" data-i18n="share_btn">결과 공유하기</button>
       </div>
 
-      <button class="btn btn-ghost" id="again-btn" type="button">새 목표로 다시 도전 →</button>
+      <button class="btn btn-ghost" id="again-btn" type="button" data-i18n="again_btn">새 목표로 다시 도전 →</button>
 
-      <footer class="foot">
+      <footer class="foot" data-i18n-html="foot_result">
         목표는 매번 새로 정해져요 · 최고 기록은 이 브라우저에 저장<br />
         도전장은 링크만으로 전달돼요. 서버에 아무것도 저장되지 않아요.
       </footer>
@@ -309,22 +312,24 @@
       <span class="cept-logo" aria-hidden="true">C</span>
       <span class="cept-brand-txt"><b>ceptall</b><i>Concept all · ceptall.co.kr</i></span>
     </a>
-    <p class="cept-line">오늘의 스타일부터 한 끼 메뉴, 운세와 심리 테스트까지. ceptall.co.kr에서 이어서 즐겨보세요.</p>
+    <p class="cept-line" data-i18n="cept_line">오늘의 스타일부터 한 끼 메뉴, 운세와 심리 테스트까지. ceptall.co.kr에서 이어서 즐겨보세요.</p>
     <div class="cept-cta">
-      <a class="cept-btn is-primary" href="https://ceptall.co.kr/" target="_top" rel="noopener">ceptall 홈 바로가기</a>
-      <a class="cept-btn" href="https://ceptall.co.kr/coupangbest/" target="_top" rel="noopener">오늘의 쿠팡 특가·베스트</a>
+      <a class="cept-btn is-primary" href="https://ceptall.co.kr/" target="_top" rel="noopener" data-i18n="cept_home">ceptall 홈 바로가기</a>
+      <a class="cept-btn" href="https://ceptall.co.kr/coupangbest/" target="_top" rel="noopener" data-i18n="cept_deal">오늘의 쿠팡 특가·베스트</a>
     </div>
     <nav class="cept-chips" aria-label="다른 테스트·운세·게임">
-        <a href="https://ceptall.co.kr/tarot-saju/" target="_top" rel="noopener">🔮 타로·사주</a>
-        <a href="https://ceptall.co.kr/what-to-eat/" target="_top" rel="noopener">🍚 오늘 뭐 먹지</a>
-        <a href="https://ceptall.co.kr/ideal-type/" target="_top" rel="noopener">💘 이상형 도감</a>
-        <a href="https://ceptall.co.kr/mbti/" target="_top" rel="noopener">🧠 MBTI 테스트</a>
+        <a href="https://ceptall.co.kr/tarot-saju/" target="_top" rel="noopener" data-i18n="chip_tarot">🔮 타로·사주</a>
+        <a href="https://ceptall.co.kr/what-to-eat/" target="_top" rel="noopener" data-i18n="chip_food">🍚 오늘 뭐 먹지</a>
+        <a href="https://ceptall.co.kr/ideal-type/" target="_top" rel="noopener" data-i18n="chip_ideal">💘 이상형 도감</a>
+        <a href="https://ceptall.co.kr/mbti/" target="_top" rel="noopener" data-i18n="chip_mbti">🧠 MBTI 테스트</a>
     </nav>
   </section>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/app.js?v=7"></script>
+  <script src="assets/i18n.js?v=8"></script>
+  <script src="assets/lang.js?v=8"></script>
+  <script src="assets/app.js?v=8"></script>
 </body>
 </html>
