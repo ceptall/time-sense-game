@@ -45,6 +45,7 @@
   const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const unit = () => T('unit_sec');              // 초 / s / 秒 / s / 秒
   const dur = (n) => fmt(n) + unit();            // 7.77초 / 7.77 s
+  const cnt = (n) => T(n === 1 ? 'unit_count_1' : 'unit_count'); // 1회 / 1 run / 1 vez
 
   function randomTarget() {
     const t = Math.round((MIN_T + Math.random() * (MAX_T - MIN_T)) * 100) / 100;
@@ -170,7 +171,7 @@
     $('#stat-best').innerHTML = store.bestErr === null
       ? '—'
       : fmt(store.bestErr) + '<small>' + unit() + '</small>';
-    $('#stat-streak').innerHTML = store.streak + '<small>' + T('unit_count') + '</small>';
+    $('#stat-streak').innerHTML = store.streak + '<small>' + cnt(store.streak) + '</small>';
   }
 
   /* ---------- round flow ---------- */
@@ -427,7 +428,7 @@
     /* stats */
     $('#r-stat-best').innerHTML = store.bestErr === null ? '—' : fmt(store.bestErr) + '<small>' + unit() + '</small>';
     $('#r-best-label').textContent = (r.isBest && !r.first) ? T('best_label_new') : T('best_label');
-    $('#r-stat-streak').innerHTML = store.streak + '<small>' + T('unit_count') + '</small>';
+    $('#r-stat-streak').innerHTML = store.streak + '<small>' + cnt(store.streak) + '</small>';
 
     /* buttons */
     $('#challenge-btn').textContent = v ? T('challenge_btn_duel') : T('challenge_btn');
