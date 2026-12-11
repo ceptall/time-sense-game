@@ -24,7 +24,7 @@
 
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=9" />
   <!-- ceptall embed: report content height to the parent page so the iframe fits (no inner scroll) -->
   <script>
   (function () {
@@ -140,9 +140,35 @@
         <span class="grade-strip-txt" data-i18n-html="grade_strip">오차 0.05초 이내면 <b>신의 손</b></span>
       </div>
 
+      <!-- ================= LEADERBOARD ================= -->
+      <section class="rank-card" id="rank-card" aria-labelledby="rank-title">
+        <div class="rank-top">
+          <h2 class="rank-title" id="rank-title"><span aria-hidden="true">🏆</span> <span data-i18n="rank_title">베스트 10</span></h2>
+          <span class="rank-live" id="rank-live">LIVE</span>
+        </div>
+        <p class="rank-sub" data-i18n="rank_sub">오늘·주간·월간, 오차가 가장 작은 기록 TOP 10</p>
+
+        <div class="rank-tabs" role="tablist" aria-label="랭킹 기간" data-i18n-attr="aria-label:rank_period_aria">
+          <button class="rank-tab is-on" data-period="daily" role="tab" aria-selected="true" type="button" data-i18n="rank_tab_daily">오늘</button>
+          <button class="rank-tab" data-period="weekly" role="tab" aria-selected="false" type="button" data-i18n="rank_tab_weekly">주간</button>
+          <button class="rank-tab" data-period="monthly" role="tab" aria-selected="false" type="button" data-i18n="rank_tab_monthly">월간</button>
+        </div>
+
+        <div class="rank-filter" role="group" aria-label="랭킹 난이도" data-i18n-attr="aria-label:rank_filter_aria">
+          <button class="rank-chip is-on" data-rank-diff="all" type="button" data-i18n="rank_all">전체</button>
+          <button class="rank-chip" data-rank-diff="normal" type="button" data-i18n="diff_normal">일반</button>
+          <button class="rank-chip" data-rank-diff="hard" type="button" data-i18n="diff_hard">하드</button>
+        </div>
+
+        <div class="rank-list" id="rank-list" aria-live="polite">
+          <p class="rank-state"><span class="rank-spinner" aria-hidden="true"></span><span data-i18n="rank_loading">랭킹을 불러오는 중…</span></p>
+        </div>
+        <p class="rank-note" data-i18n="rank_note">같은 닉네임은 최고 기록 1개만 · 오차가 작은 순</p>
+      </section>
+
       <footer class="foot" data-i18n-html="foot_intro">
         시간 감각 테스트 · 3초에서 10초 사이, 당신의 감각은?<br />
-        기록은 이 브라우저에만 저장돼요.
+        기록은 이 브라우저에 저장되고, 랭킹에 올리면 닉네임과 오차가 공개돼요.
       </footer>
     </section>
 
@@ -226,6 +252,10 @@
       <div class="challenge-box">
         <label class="field-label" for="nickname" data-i18n-html="challenge_label">도전장에 내 이름 남기기 <span>(선택)</span></label>
         <input id="nickname" class="nick-input" type="text" maxlength="12" autocomplete="nickname" placeholder="도전자" data-i18n-ph="nick_ph" />
+        <div class="rank-submit">
+          <button class="btn-rank" id="rank-submit-btn" type="button" data-i18n="rank_submit_btn">🏆 이 기록 랭킹에 올리기</button>
+          <p class="rank-msg" id="rank-msg" aria-live="polite"></p>
+        </div>
         <button class="btn btn-primary" id="challenge-btn" type="button" data-i18n="challenge_btn">🔥 친구에게 도전장 보내기</button>
         <div class="link-wrap hidden" id="link-wrap">
           <input class="link-input" id="link-input" type="text" readonly aria-label="도전장 링크" data-i18n-attr="aria-label:aria_challenge_link" />
@@ -235,6 +265,10 @@
       </div>
 
       <button class="btn btn-ghost" id="again-btn" type="button" data-i18n="again_btn">새 목표로 다시 도전 →</button>
+
+      <div class="rank-cta">
+        <button class="btn btn-outline" id="rank-view-btn" type="button" data-i18n="rank_view_btn">🏆 베스트 10 보기</button>
+      </div>
 
       <footer class="foot" data-i18n-html="foot_result">
         목표는 매번 새로 정해져요 · 최고 기록은 이 브라우저에 저장<br />
@@ -328,8 +362,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/i18n.js?v=8"></script>
-  <script src="assets/lang.js?v=8"></script>
-  <script src="assets/app.js?v=8"></script>
+  <script src="assets/i18n.js?v=9"></script>
+  <script src="assets/lang.js?v=9"></script>
+  <script src="assets/app.js?v=9"></script>
 </body>
 </html>

@@ -13,6 +13,8 @@
   // 도전장·결과 공유 링크는 항상 워드프레스 공개 페이지로 만든다.
   // (게임이 ceptall.co.kr/time-sense/ 안 iframe으로 떠 있으면 location은 github.io라서 고정값 사용)
   const PUBLIC_URL = 'https://ceptall.co.kr/time-sense/';
+  // 랭킹 API — 워드프레스(ceptall.co.kr) 커스텀 플러그인
+  const RANK_API = 'https://ceptall.co.kr/wp-json/time-sense/v1/scores';
 
   /* ---------- i18n ---------- */
   const I18N = window.CeptallI18N;
@@ -172,6 +174,8 @@
       ? '—'
       : fmt(store.bestErr) + '<small>' + unit() + '</small>';
     $('#stat-streak').innerHTML = store.streak + '<small>' + cnt(store.streak) + '</small>';
+
+    if (!rank.data && !rank.loading) loadRank();
   }
 
   /* ---------- round flow ---------- */
@@ -434,6 +438,27 @@
     $('#challenge-btn').textContent = v ? T('challenge_btn_duel') : T('challenge_btn');
     $('#again-btn').textContent = v ? T('again_btn_duel') : T('again_btn');
 
+    /* leaderboard submit state */
+    const rankBtn = $('#rank-submit-btn');
+    const rankMsg = $('#rank-msg');
+    if (rankBtn && rankMsg) {
+      if (r.registered) {
+        rankBtn.disabled = true;
+        rankBtn.textContent = T('rank_submit_done');
+        rankBtn.classList.add('is-done');
+        rankMsg.className = 'rank-msg is-ok';
+        rankMsg.textContent = r.rankDaily
+          ? T('rank_msg_ok', { n: r.rankDaily })
+          : T('rank_msg_ok_other');
+      } else {
+        rankBtn.disabled = false;
+        rankBtn.textContent = T('rank_submit_btn');
+        rankBtn.classList.remove('is-done', 'is-busy');
+        rankMsg.className = 'rank-msg';
+        rankMsg.textContent = '';
+      }
+    }
+
     /* nickname */
     const nick = $('#nickname');
     nick.value = store.nickname || '';
@@ -643,6 +668,187 @@
     requestAnimationFrame(frame);
   }
 
+  /* ---------- leaderboard ---------- */
+  const rank = {
+    period: 'daily',
+    diff: 'all',
+    data: null,
+    loading: false,
+    error: false,
+    seq: 0,
+    myId: null,
+    myNick: ''
+  };
+
+  function syncH() {
+    if (typeof window.ceptallSyncHeight === 'function') {
+      try { window.ceptallSyncHeight(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function rankRowHtml(s, u) {
+    const top = s.rank <= 3;
+    const medal = s.rank === 1 ? '🥇' : s.rank === 2 ? '🥈' : s.rank === 3 ? '🥉' : String(s.rank);
+    const mine = rank.myId
+      ? s.id === rank.myId
+      : !!(rank.myNick && s.nickname === rank.myNick);
+    const diffLabel = s.diff === 'hard' ? T('diff_hard') : T('diff_normal');
+    return '<li class="rank-row r' + s.rank + (top ? ' is-top' : '') + (mine ? ' is-me' : '') + '">'
+      + '<span class="rank-pos" aria-hidden="true">' + medal + '</span>'
+      + '<span class="rank-info">'
+      + '<b class="rank-nick">' + esc(s.nickname)
+      + (mine ? '<i class="rank-me">' + esc(T('rank_me')) + '</i>' : '') + '</b>'
+      + '<span class="rank-meta"><i class="rank-diff' + (s.diff === 'hard' ? ' hard' : '') + '">'
+      + esc(diffLabel) + '</i>'
+      + '<span>' + esc(T('rank_target_line', { t: fmt(s.target) + u, grade: s.grade })) + '</span></span>'
+      + '</span>'
+      + '<span class="rank-score"><b>' + fmt(s.err) + '</b><small>' + u + '</small></span>'
+      + '</li>';
+  }
+
+  function renderRank() {
+    const list = document.getElementById('rank-list');
+    if (!list) return;
+    const u = unit();
+    let html;
+
+    if (rank.loading && !rank.data) {
+      html = '<p class="rank-state"><span class="rank-spinner" aria-hidden="true"></span>'
+        + esc(T('rank_loading')) + '</p>';
+    } else if (rank.error) {
+      html = '<div class="rank-state rank-state-bad"><p class="rank-empty-title">'
+        + esc(T('rank_error_title')) + '</p>'
+        + '<button class="rank-retry" type="button">' + esc(T('rank_retry')) + '</button></div>';
+    } else if (!rank.data || !rank.data.scores || !rank.data.scores.length) {
+      html = '<div class="rank-state"><p class="rank-empty-title">🏁 '
+        + esc(T('rank_empty_title')) + '</p><p>' + esc(T('rank_empty_sub')) + '</p></div>';
+    } else {
+      html = '<ol class="rank-rows">'
+        + rank.data.scores.map((s) => rankRowHtml(s, u)).join('')
+        + '</ol>';
+    }
+
+    list.innerHTML = html;
+    const retry = list.querySelector('.rank-retry');
+    if (retry) retry.addEventListener('click', () => loadRank());
+    syncH();
+  }
+
+  function loadRank() {
+    const mySeq = ++rank.seq;
+    rank.loading = true;
+    rank.error = false;
+    if (!rank.data) renderRank(); else syncH();
+
+    const url = RANK_API + '?period=' + encodeURIComponent(rank.period)
+      + '&diff=' + encodeURIComponent(rank.diff) + '&limit=10';
+
+    fetch(url, { method: 'GET', cache: 'no-store', headers: { Accept: 'application/json' } })
+      .then((res) => res.json().then((body) => ({ ok: res.ok, body: body })).catch(() => ({ ok: false, body: null })))
+      .then((out) => {
+        if (mySeq !== rank.seq) return;
+        if (!out.ok || !out.body || out.body.ok !== true) throw new Error('bad');
+        rank.data = out.body;
+        rank.loading = false;
+        rank.error = false;
+        renderRank();
+      })
+      .catch(() => {
+        if (mySeq !== rank.seq) return;
+        rank.loading = false;
+        rank.error = true;
+        rank.data = null;
+        renderRank();
+      });
+  }
+
+  function setRankPeriod(period, btn) {
+    rank.period = period;
+    document.querySelectorAll('.rank-tab').forEach((el) => {
+      const on = el.dataset.period === period;
+      el.classList.toggle('is-on', on);
+      el.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (btn) btn.blur();
+    rank.data = null;
+    loadRank();
+  }
+
+  function setRankDiff(diff) {
+    rank.diff = diff;
+    document.querySelectorAll('.rank-chip').forEach((el) => {
+      el.classList.toggle('is-on', el.dataset.rankDiff === diff);
+    });
+    rank.data = null;
+    loadRank();
+  }
+
+  async function submitRank() {
+    const r = state.result;
+    if (!r) return;
+    const btn = $('#rank-submit-btn');
+    const msg = $('#rank-msg');
+    if (!btn || !msg) return;
+    if (r.registered) { toast(T('rank_msg_dup')); return; }
+    if (btn.disabled) return;
+
+    const name = nickname();
+    store.nickname = ($('#nickname').value || '').replace(/[<>]/g, '').trim().slice(0, 12);
+    save();
+
+    btn.disabled = true;
+    btn.classList.add('is-busy');
+    msg.className = 'rank-msg';
+    msg.textContent = T('rank_loading');
+    syncH();
+
+    try {
+      const res = await fetch(RANK_API, {
+        method: 'POST',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nickname: name,
+          diff: r.diff,
+          target: round2(r.target),
+          actual: round2(r.actual),
+          err: round2(r.err)
+        })
+      });
+      let body = null;
+      try { body = await res.json(); } catch (e) { body = null; }
+
+      if (res.ok && body && body.ok) {
+        r.registered = true;
+        r.rankId = body.id;
+        r.rankDaily = (body.ranks && body.ranks.daily) ? body.ranks.daily : null;
+        rank.myId = body.id;
+        rank.myNick = body.nickname;
+        btn.classList.remove('is-busy');
+        btn.classList.add('is-done');
+        btn.textContent = T('rank_submit_done');
+        msg.className = 'rank-msg is-ok';
+        msg.textContent = r.rankDaily ? T('rank_msg_ok', { n: r.rankDaily }) : T('rank_msg_ok_other');
+        rank.data = null;
+        loadRank();
+      } else {
+        const code = body && body.code;
+        btn.disabled = false;
+        btn.classList.remove('is-busy');
+        msg.className = 'rank-msg is-bad';
+        msg.textContent = code === 'duplicate' ? T('rank_msg_dup')
+          : code === 'rate_limited' ? T('rank_msg_rate')
+            : T('rank_msg_fail');
+      }
+    } catch (e) {
+      btn.disabled = false;
+      btn.classList.remove('is-busy');
+      msg.className = 'rank-msg is-bad';
+      msg.textContent = T('rank_msg_fail');
+    }
+    syncH();
+  }
+
   /* ---------- language change ---------- */
   function onLangChange() {
     if (state.screen === 'result' && state.result) {
@@ -654,6 +860,7 @@
     } else if (state.screen === 'play') {
       refreshPlayLabels();
     }
+    renderRank();
   }
 
   /* ---------- events ---------- */
@@ -682,6 +889,30 @@
     $('#stop-btn').addEventListener('click', stopRound);
     $('#share-btn').addEventListener('click', shareResult);
     $('#challenge-btn').addEventListener('click', sendChallenge);
+    $('#rank-submit-btn').addEventListener('click', submitRank);
+
+    document.querySelectorAll('.rank-tab').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (rank.period === el.dataset.period) return;
+        setRankPeriod(el.dataset.period, el);
+      });
+    });
+
+    document.querySelectorAll('.rank-chip').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (rank.diff === el.dataset.rankDiff) return;
+        setRankDiff(el.dataset.rankDiff);
+      });
+    });
+
+    $('#rank-view-btn').addEventListener('click', () => {
+      cancelTimers();
+      state.phase = 'idle';
+      renderIntro();
+      showScreen('intro');
+      const card = document.getElementById('rank-card');
+      if (card) setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    });
 
     $('#link-copy').addEventListener('click', async () => {
       const url = $('#link-input').value;
