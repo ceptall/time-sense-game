@@ -583,7 +583,7 @@ window.CEPTALL_STRINGS = {
     rule3: "在刚好的那一刻停下！",
     practice_btn: "不接挑战，用随机目标练习",
     grade_strip: "误差0.05秒以内就是<b>神之手</b>",
-    foot_intro: "时间感测试 · 3秒到10秒，你的感觉如何？<br />记录保存在这个浏览器；上榜后昵称和误差会公开。,
+    foot_intro: "时间感测试 · 3秒到10秒，你的感觉如何？<br />记录保存在这个浏览器；上榜后昵称和误差会公开。",
     ready_kicker: "本轮目标",
     ready_kicker_duel: "挑战目标",
     ready_hint_normal: "数字显示1.5秒",
