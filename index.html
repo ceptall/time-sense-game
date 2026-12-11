@@ -274,6 +274,77 @@
         목표는 매번 새로 정해져요 · 최고 기록은 이 브라우저에 저장<br />
         도전장은 링크만으로 전달돼요. 서버에 아무것도 저장되지 않아요.
       </footer>
+
+      <!-- ===== ceptall 30일 올패스 · 유료 앱 3종 교차 유입 (결과 화면 전용) ===== -->
+      <style>
+        .cept-pass {
+          margin: 24px 0 2px;
+          padding: 17px 16px 15px;
+          border-radius: 22px;
+          background: #ffffff;
+          border: 1px solid rgba(37, 99, 235, 0.13);
+          box-shadow: 0 22px 46px -36px rgba(28, 40, 70, 0.6);
+          color: #1a2230;
+          text-align: left;
+          letter-spacing: -0.01em;
+          font-family: inherit;
+        }
+        .cept-pass-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+        .cept-pass-badge {
+          display: inline-flex; align-items: center; gap: 4px;
+          padding: 5px 11px; border-radius: 999px;
+          background: linear-gradient(135deg, #c9962f 0%, #edc36a 100%);
+          color: #ffffff; font-size: 10.5px; font-weight: 800; line-height: 1.2;
+          box-shadow: 0 8px 18px -12px rgba(178, 132, 32, 0.85);
+        }
+        .cept-pass-badge span { color: #ffffff; }
+        .cept-pass-meta { font-size: 10.5px; font-weight: 700; color: #8b93a3; }
+        .cept-pass-title { margin: 0 0 6px; font-size: 15px; font-weight: 800; line-height: 1.4; color: #17202e; }
+        .cept-pass-desc { margin: 0 0 12px; font-size: 12.5px; line-height: 1.62; color: #5c6577; }
+        .cept-pass-desc b { color: #1d4ed8; font-weight: 800; }
+        .cept-pass-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+        .cept-pass-app {
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+          min-height: 58px; padding: 8px 5px; border-radius: 13px;
+          background: #f5f7fb; border: 1px solid rgba(37, 99, 235, 0.16);
+          color: #1d4ed8; text-decoration: none; text-align: center;
+          font-weight: 800; line-height: 1.3;
+          transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .cept-pass-app i { font-style: normal; font-size: 15px; line-height: 1; }
+        .cept-pass-app b { font-size: 11px; font-weight: 800; letter-spacing: -0.01em; word-break: keep-all; }
+        .cept-pass-app:hover { box-shadow: 0 10px 20px -16px rgba(37, 99, 235, 0.6); }
+        .cept-pass-app:active { transform: scale(0.97); }
+        .cept-pass-foot {
+          display: flex; align-items: center; justify-content: space-between; gap: 8px;
+          margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(28, 40, 70, 0.14);
+        }
+        .cept-pass-price { font-size: 10.5px; font-weight: 700; color: #6b7486; }
+        .cept-pass-price b { font-size: 13px; font-weight: 900; color: #17202e; letter-spacing: -0.02em; }
+        .cept-pass-blog { font-size: 10.5px; font-weight: 800; color: #1d4ed8; text-decoration: none; white-space: nowrap; }
+        @media (max-width: 360px) {
+          .cept-pass { padding: 15px 13px 13px; border-radius: 18px; }
+          .cept-pass-app b { font-size: 10px; }
+        }
+      </style>
+      <section class="cept-pass" aria-label="ceptall 30일 올패스">
+        <div class="cept-pass-head">
+          <span class="cept-pass-badge">&#10022; <span data-i18n="pass_badge">ceptall 30일 올패스</span></span>
+          <span class="cept-pass-meta" data-i18n="pass_meta">30일 · 3개 앱</span>
+        </div>
+        <h3 class="cept-pass-title" data-i18n="pass_title">재미로 본 다음엔, 나에 대한 깊은 리포트</h3>
+        <p class="cept-pass-desc" data-i18n-html="pass_desc">한 번 결제로 <b>MBTI · 이상형 도감 · 타로&amp;사주</b> 심화 리포트가 30일 동안 모두 열려요.</p>
+        <div class="cept-pass-grid">
+          <a class="cept-pass-app" href="https://ceptall.co.kr/mbti/" target="_top" rel="noopener"><i aria-hidden="true">&#129504;</i><b data-i18n="pass_app_mbti">MBTI 심화</b></a>
+          <a class="cept-pass-app" href="https://ceptall.co.kr/ideal-type/" target="_top" rel="noopener"><i aria-hidden="true">&#128152;</i><b data-i18n="pass_app_ideal">이상형 도감</b></a>
+          <a class="cept-pass-app" href="https://ceptall.co.kr/tarot-saju/" target="_top" rel="noopener"><i aria-hidden="true">&#128302;</i><b data-i18n="pass_app_tarot">타로 &amp; 사주</b></a>
+        </div>
+        <div class="cept-pass-foot">
+          <span class="cept-pass-price" data-i18n-html="pass_price"><b>$2.99</b> 한 번 결제 · 30일</span>
+          <a class="cept-pass-blog" href="https://ceptall.co.kr/blog/" target="_top" rel="noopener" data-i18n="pass_blog">인기 글 보기 →</a>
+        </div>
+      </section>
+
     </section>
     <!-- ===== ceptall (Concept all) cross-link footer ===== -->
   <style>
@@ -363,7 +434,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/i18n.js?v=10"></script>
-  <script src="assets/lang.js?v=10"></script>
+  <script src="assets/lang.js?v=11"></script>
   <script src="assets/app.js?v=10"></script>
 </body>
 </html>
